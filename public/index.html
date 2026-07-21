@@ -429,10 +429,6 @@
       <div class="ck"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
       <h3>Candidatura enviada!</h3>
       <p>Recebemos seus dados. Nossa equipe vai analisar e entrar em contato pelo WhatsApp em breve.</p>
-      <a class="wpp" id="wppLink" href="#" target="_blank" rel="noopener">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5.2.5.7 1.8.8 1.9.1.1.1.3 0 .5-.1.2-.2.3-.3.5l-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1l1.8.9c.2.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>
-        Falar com o RH no WhatsApp
-      </a>
       <button class="again" id="again" type="button">Enviar outra candidatura</button>
     </div>
   </div>
@@ -547,8 +543,6 @@
       .then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); })
       .then(function(res){
         if(!res.ok || !res.d || !res.d.ok){ throw new Error((res.d && res.d.error) || 'Não foi possível enviar agora.'); }
-        var texto='Olá! Me candidatei à vaga de Vendedor(a) em Toledo-PR. Meu nome é '+f.nome.value.trim()+'.';
-        document.getElementById('wppLink').href='https://wa.me/5544997042737?text='+encodeURIComponent(texto);
         document.getElementById('fcard').style.display='none';
         var s=document.getElementById('success'); s.style.display='block';
         document.getElementById('float').style.transform='translateY(120%)';
