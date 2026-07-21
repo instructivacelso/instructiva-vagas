@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Candidaturas — Escola Instructiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141210; --orange:#F26522; --orange-2:#FF8F45; --orange-deep:#E13D0C;
+    --emerald:#25A06B; --paper:#FAF6F0; --card:#FFFFFF; --line:#EDE5D9; --muted:#6B6560;
+    --grad:linear-gradient(100deg,var(--orange-2),var(--orange) 42%,var(--orange-deep));
+    --brand:linear-gradient(90deg,var(--orange),var(--emerald));
+    --sh:0 1px 2px rgba(20,18,16,.05),0 10px 30px rgba(20,18,16,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(1000px 400px at 100% -6%,rgba(255,143,69,.1),transparent 60%),linear-gradient(180deg,#FDFBF7,#F6F0E7)}
+  .wrap{width:100%;max-width:1060px;margin:0 auto;padding:0 18px}
+  a{color:inherit}
+
+  /* topbar */
+  .top{background:rgba(250,246,240,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .top::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--brand)}
+  .top .bar{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+  .brandmark{display:flex;align-items:center;gap:9px;font-weight:800}
+  .brandmark .dot{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;font-family:'Anton';font-size:19px}
+  .brandmark small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .brandmark b{font-size:15px;letter-spacing:-.01em}
+  .logout{background:none;border:1px solid var(--line);color:var(--muted);font-family:'Manrope';font-weight:700;font-size:13px;
+    padding:8px 14px;border-radius:100px;cursor:pointer}
+  .logout:hover{background:#fff;color:var(--ink)}
+
+  /* login */
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login-card{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:32px 28px;box-shadow:var(--sh);position:relative;overflow:hidden}
+  .login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--brand)}
+  .login-card .dot{width:46px;height:46px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-family:'Anton';font-size:28px;margin-bottom:16px}
+  .login-card h1{font-size:21px;font-weight:800;margin-bottom:4px}
+  .login-card p{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .field{width:100%;font-family:'Manrope';font-size:16px;background:#faf8f5;border:1.6px solid var(--line);border-radius:12px;
+    padding:13px 15px;min-height:50px;transition:border-color .15s,box-shadow .15s}
+  .field:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 4px rgba(242,101,34,.14);background:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;cursor:pointer;border:none;
+    background:var(--grad);color:#fff;font-family:'Manrope';font-weight:800;font-size:16px;padding:14px;border-radius:100px;min-height:52px;
+    box-shadow:0 12px 26px rgba(220,58,12,.32);transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .msg{color:var(--orange-deep);font-size:13px;font-weight:600;margin-top:12px;text-align:center;display:none}
+
+  /* dashboard */
+  .dash{display:none;padding:26px 0 60px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px}
+  .head h2{font-family:'Anton';font-weight:400;text-transform:uppercase;font-size:clamp(24px,5vw,34px);letter-spacing:.01em;line-height:1}
+  .count{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:100px;
+    padding:8px 16px;font-weight:800;font-size:14px;box-shadow:var(--sh)}
+  .count b{color:var(--orange);font-size:16px}
+
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;font-family:'Manrope';font-size:15px;background:var(--card);border:1.6px solid var(--line);border-radius:12px;
+    padding:11px 14px 11px 40px;min-height:46px}
+  .search input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 4px rgba(242,101,34,.12)}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .tbtn{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:var(--sh);white-space:nowrap}
+  .tbtn:hover{border-color:var(--orange);color:var(--orange-deep)}
+  .tbtn svg{color:var(--orange)}
+
+  .list{display:grid;gap:12px}
+  .cand{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);
+    display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+  @media(max-width:620px){.cand{grid-template-columns:1fr}}
+  .cinfo .name{font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:100px;background:rgba(37,160,107,.12);color:var(--emerald)}
+  .badge.no{background:rgba(107,101,96,.12);color:var(--muted)}
+  .cmeta{color:var(--muted);font-size:13.5px;margin-top:5px;display:flex;flex-wrap:wrap;gap:12px}
+  .cmeta span{display:inline-flex;align-items:center;gap:5px}
+  .cmeta svg{color:var(--orange);flex:none}
+  .cactions{display:flex;gap:8px;flex-wrap:wrap}
+  @media(max-width:620px){.cactions{margin-top:4px}}
+  .act{display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;border:none;font-family:'Manrope';
+    font-weight:700;font-size:13px;padding:9px 14px;border-radius:100px;transition:transform .15s}
+  .act:hover{transform:translateY(-1px)}
+  .act.wa{background:var(--emerald);color:#fff}
+  .act.cv{background:var(--ink);color:#fff}
+
+  .empty{text-align:center;color:var(--muted);padding:60px 20px;background:var(--card);border:1px dashed var(--line);border-radius:18px}
+  .empty .dot{width:52px;height:52px;border-radius:15px;background:rgba(242,101,34,.1);color:var(--orange);display:grid;place-items:center;margin:0 auto 14px}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <div class="login-card">
+    <div class="dot">i</div>
+    <h1>Painel de candidaturas</h1>
+    <p>Escola Instructiva — acesso restrito</p>
+    <input class="field" id="pass" type="password" placeholder="Senha do painel" autocomplete="current-password">
+    <button class="btn" id="loginBtn">Entrar</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dash">
+  <div class="top">
+    <div class="wrap bar">
+      <div class="brandmark">
+        <span class="dot">i</span>
+        <span><small>ESCOLA INSTRUCTIVA</small><b>Candidaturas</b></span>
+      </div>
+      <button class="logout" id="logoutBtn">Sair</button>
+    </div>
+  </div>
+
+  <div class="wrap" style="margin-top:26px">
+    <div class="head">
+      <h2>Vaga de Vendedor(a) — Toledo-PR</h2>
+      <div class="count"><b id="total">0</b> candidatura(s)</div>
+    </div>
+
+    <div class="tools">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="Buscar por nome ou cidade...">
+      </div>
+      <button class="tbtn" id="refreshBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>Atualizar</button>
+      <button class="tbtn" id="csvBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Exportar CSV</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var token = localStorage.getItem('instructiva_admin');
+  var all = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  function authFetch(url, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers, { Authorization: 'Bearer ' + token });
+    return fetch(url, opts);
+  }
+
+  function showLogin(){ $('login').style.display='grid'; $('dash').style.display='none'; }
+  function showDash(){ $('login').style.display='none'; $('dash').style.display='block'; }
+
+  function login(){
+    var pass = $('pass').value;
+    $('loginMsg').style.display='none';
+    fetch('/api/admin/login', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: pass })
+    }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+      .then(function(res){
+        if(!res.ok || !res.d.ok){ throw new Error(res.d.error || 'Senha incorreta.'); }
+        token = res.d.token; localStorage.setItem('instructiva_admin', token);
+        showDash(); load();
+      })
+      .catch(function(e){ var m=$('loginMsg'); m.textContent=e.message; m.style.display='block'; });
+  }
+
+  function logout(){ localStorage.removeItem('instructiva_admin'); token=null; $('pass').value=''; showLogin(); }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtDate(iso){ try{ return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+  function waLink(num){ var d=(num||'').replace(/\D/g,''); if(d.length<=11){ d='55'+d; } return 'https://wa.me/'+d; }
+  function fmtSize(b){ if(!b) return ''; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(0)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+
+  function render(items){
+    var list = $('list');
+    if(!items.length){
+      list.innerHTML = '<div class="empty"><div class="dot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/></svg></div><b>Nenhuma candidatura ainda</b>As inscrições vão aparecer aqui assim que chegarem.</div>';
+      return;
+    }
+    list.innerHTML = items.map(function(c){
+      var expNo = /ainda não/i.test(c.experiencia||'');
+      return '' +
+      '<div class="cand">' +
+        '<div class="cinfo">' +
+          '<div class="name">' + esc(c.nome) +
+            '<span class="badge' + (expNo?' no':'') + '">' + esc(c.experiencia) + '</span>' +
+          '</div>' +
+          '<div class="cmeta">' +
+            '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg>' + esc(c.whatsapp) + '</span>' +
+            '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.4"/></svg>' + esc(c.cidade) + '</span>' +
+            '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + fmtDate(c.createdAt) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cactions">' +
+          '<a class="act wa" href="' + waLink(c.whatsapp) + '" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg>WhatsApp</a>' +
+          '<button class="act cv" data-id="' + esc(c.id) + '" data-name="' + esc(c.curriculo.originalName||'curriculo') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Currículo</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(list.querySelectorAll('.act.cv'), function(btn){
+      btn.addEventListener('click', function(){ downloadCV(btn.getAttribute('data-id'), btn.getAttribute('data-name')); });
+    });
+  }
+
+  function applySearch(){
+    var q = $('search').value.trim().toLowerCase();
+    if(!q){ render(all); return; }
+    render(all.filter(function(c){
+      return (c.nome||'').toLowerCase().indexOf(q)>=0 || (c.cidade||'').toLowerCase().indexOf(q)>=0;
+    }));
+  }
+
+  function load(){
+    authFetch('/api/admin/candidaturas').then(function(r){
+      if(r.status===401){ logout(); return null; }
+      return r.json();
+    }).then(function(data){
+      if(!data) return;
+      all = data.candidaturas || [];
+      $('total').textContent = all.length;
+      applySearch();
+    }).catch(function(){});
+  }
+
+  function downloadCV(id, name){
+    authFetch('/api/admin/curriculo/' + id).then(function(r){
+      if(!r.ok) throw new Error();
+      return r.blob();
+    }).then(function(blob){
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href=u; a.download=name||'curriculo';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    }).catch(function(){ alert('Não foi possível baixar o currículo.'); });
+  }
+
+  function exportCSV(){
+    authFetch('/api/admin/export.csv').then(function(r){ return r.blob(); }).then(function(blob){
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href=u; a.download='candidaturas.csv';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    }).catch(function(){ alert('Não foi possível exportar.'); });
+  }
+
+  $('loginBtn').addEventListener('click', login);
+  $('pass').addEventListener('keydown', function(e){ if(e.key==='Enter') login(); });
+  $('logoutBtn').addEventListener('click', logout);
+  $('refreshBtn').addEventListener('click', load);
+  $('csvBtn').addEventListener('click', exportCSV);
+  $('search').addEventListener('input', applySearch);
+
+  // início: se já tem token salvo, tenta entrar direto
+  if(token){ showDash(); load(); } else { showLogin(); }
+})();
+</script>
+</body>
+</html>
