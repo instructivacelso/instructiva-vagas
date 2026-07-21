@@ -54,6 +54,15 @@ function appendDB(rec) {
   }));
   return writeChain;
 }
+function updateDB(id, patch) {
+  writeChain = writeChain.then(() => new Promise((resolve) => {
+    const list = readDB();
+    const i = list.findIndex((r) => r.id === id);
+    if (i >= 0) list[i] = Object.assign({}, list[i], patch);
+    fs.writeFile(DB_FILE, JSON.stringify(list, null, 2), () => resolve(i >= 0));
+  }));
+  return writeChain;
+}
 
 // ---------- upload de currículo ----------
 const ALLOWED = [
@@ -163,6 +172,14 @@ app.post('/api/admin/login', (req, res) => {
 
 app.get('/api/admin/candidaturas', requireAuth, (req, res) => {
   res.json({ ok: true, candidaturas: readDB() });
+});
+
+// marcar / desmarcar candidatura como vista
+app.post('/api/admin/candidaturas/:id/visto', requireAuth, async (req, res) => {
+  const visto = !!(req.body && req.body.visto);
+  const found = await updateDB(req.params.id, { visto, vistoAt: visto ? new Date().toISOString() : null });
+  if (!found) return res.status(404).json({ ok: false, error: 'Candidatura não encontrada.' });
+  res.json({ ok: true, visto });
 });
 
 app.get('/api/admin/curriculo/:id', requireAuth, (req, res) => {
