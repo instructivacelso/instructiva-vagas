@@ -106,6 +106,9 @@
   .chk[disabled]{opacity:.5;pointer-events:none}
 
   .cinfo .name{font-weight:800;font-size:16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .del{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:none;background:#f4ede3;color:var(--muted);cursor:pointer;transition:all .15s}
+  .del:hover{background:#fdecec;color:#d64545}
+  .del[disabled]{opacity:.5;pointer-events:none}
   .badge{font-size:11px;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:100px;background:rgba(37,160,107,.12);color:var(--emerald)}
   .badge.no{background:rgba(107,101,96,.12);color:var(--muted)}
   .cmeta{color:var(--muted);font-size:13.5px;margin-top:5px;display:flex;flex-wrap:wrap;gap:12px}
@@ -263,7 +266,7 @@
           '<span class="lbl">'+(seen?'Lido':'Ler')+'</span>' +
         '</button>' +
         '<div class="cinfo">' +
-          '<div class="name">'+esc(c.nome)+'<span class="badge'+(expNo?' no':'')+'">'+esc(c.experiencia)+'</span></div>' +
+          '<div class="name">'+esc(c.nome)+'<button class="del" data-del="'+esc(c.id)+'" data-nome="'+esc(c.nome)+'" title="Excluir candidatura"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></button><span class="badge'+(expNo?' no':'')+'">'+esc(c.experiencia)+'</span></div>' +
           '<div class="cmeta">' +
             '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2z"/></svg>'+esc(c.whatsapp)+'</span>' +
             '<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.4"/></svg>'+esc(c.cidade)+'</span>' +
@@ -280,6 +283,16 @@
 
     Array.prototype.forEach.call(list.querySelectorAll('.act.cv'), function(btn){ btn.addEventListener('click', function(){ downloadCV(btn.getAttribute('data-cv'), btn.getAttribute('data-name')); }); });
     Array.prototype.forEach.call(list.querySelectorAll('.chk'), function(btn){ btn.addEventListener('click', function(){ setVisto(btn, btn.getAttribute('data-id'), btn.getAttribute('data-visto')==='1'); }); });
+    Array.prototype.forEach.call(list.querySelectorAll('.del'), function(btn){ btn.addEventListener('click', function(){ deleteCand(btn, btn.getAttribute('data-del'), btn.getAttribute('data-nome')); }); });
+  }
+
+  function deleteCand(btn, id, nome){
+    if(!confirm('Excluir a candidatura de '+nome+'?\n\nEssa ação não pode ser desfeita — o currículo também será apagado.')) return;
+    btn.setAttribute('disabled','');
+    authFetch('/api/admin/candidaturas/'+id, {method:'DELETE'})
+      .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+      .then(function(){ all = all.filter(function(c){ return c.id!==id; }); render(); })
+      .catch(function(){ btn.removeAttribute('disabled'); alert('Não foi possível excluir. Tente de novo.'); });
   }
 
   function setVisto(btn, id, visto){

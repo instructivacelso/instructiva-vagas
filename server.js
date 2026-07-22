@@ -63,6 +63,16 @@ function updateDB(id, patch) {
   }));
   return writeChain;
 }
+function deleteDB(id) {
+  let removed = null;
+  writeChain = writeChain.then(() => new Promise((resolve) => {
+    const list = readDB();
+    const i = list.findIndex((r) => r.id === id);
+    if (i >= 0) removed = list.splice(i, 1)[0];
+    fs.writeFile(DB_FILE, JSON.stringify(list, null, 2), () => resolve());
+  }));
+  return writeChain.then(() => removed);
+}
 
 // ---------- upload de currículo ----------
 const ALLOWED = [
@@ -180,6 +190,21 @@ app.post('/api/admin/candidaturas/:id/visto', requireAuth, async (req, res) => {
   const found = await updateDB(req.params.id, { visto, vistoAt: visto ? new Date().toISOString() : null });
   if (!found) return res.status(404).json({ ok: false, error: 'Candidatura não encontrada.' });
   res.json({ ok: true, visto });
+});
+
+// excluir candidatura (e apagar o currículo do disco)
+app.delete('/api/admin/candidaturas/:id', requireAuth, async (req, res) => {
+  const removed = await deleteDB(req.params.id);
+  if (!removed) return res.status(404).json({ ok: false, error: 'Candidatura não encontrada.' });
+  try {
+    if (removed.curriculo && removed.curriculo.filename) {
+      const fp = path.join(CV_DIR, removed.curriculo.filename);
+      if (fs.existsSync(fp)) fs.unlinkSync(fp);
+    }
+  } catch (e) {
+    console.error('Falha ao apagar currículo:', e.message);
+  }
+  res.json({ ok: true });
 });
 
 app.get('/api/admin/curriculo/:id', requireAuth, (req, res) => {
